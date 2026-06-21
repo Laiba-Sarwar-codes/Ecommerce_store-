@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unze London — Premium Women's Footwear</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header class="hl-header" id="hlHeader">
+  <div class="hl-header-inner">
+    <button class="hl-hamburger" id="hlHamburger" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <a href="/" class="hl-logo" aria-label="Unze London">
+      <img src="/images/logo.svg" alt="Unze London">
+    </a>
+
+    <div class="hl-header-right">
+      <button class="hl-icon-btn" id="hlSearchBtn" aria-label="Search">
+        <img src="/images/search.svg" alt="Search">
+      </button>
+      <a href="/cart" class="hl-icon-btn hl-cart-wrap" aria-label="Cart" style="position:relative">
+        <img src="/images/shoppingcart.svg" alt="Cart">
+        <% if (currentUser && typeof cartCount !== 'undefined' && cartCount > 0) { %>
+          <span style="position:absolute;top:-5px;right:-5px;background:#c0392b;color:#fff;font-size:0.6rem;font-weight:800;min-width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 2px;"><%= cartCount %></span>
+        <% } %>
+      </a>
+      <div class="hl-auth-links">
+        <% if (currentUser) { %>
+          <a href="/profile">Hello, <%= currentUser.name.split(' ')[0] %></a>
+          <% if (currentUser.role === 'admin') { %>
+            <a href="/admin">Admin</a>
+          <% } %>
+          <form action="/logout" method="POST" style="display:inline">
+            <button type="submit" class="hl-logout-btn">Logout</button>
+          </form>
+        <% } else { %>
+          <a href="/login">Login</a>
+          <a href="/register">Register</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search bar -->
+  <div class="hl-search-bar" id="hlSearchBar">
+    <input type="text" id="hlSearchInput" placeholder="Search styles, categories..." autocomplete="off">
+    <button onclick="window.location='/products?search='+document.getElementById('hlSearchInput').value">
+      <i class="fa-solid fa-magnifying-glass"></i>
+    </button>
+  </div>
+
+  <!-- Category nav -->
+  <nav class="hl-nav" id="hlNav">
+    <a href="/products">VIEW ALL</a>
+    <a href="/products?category=Sandals">SANDALS</a>
+    <a href="/products?category=Slippers">SLIPPERS</a>
+    <a href="/products?category=Courts">COURTS</a>
+    <a href="/products?category=Comfort">COMFORT</a>
+    <a href="/products?category=Khussa">KHUSSA</a>
+    <a href="/products?category=Moccasins">MOCCASINS</a>
+    <a href="/products?category=Ballerinas">BALLERINAS</a>
+  </nav>
+</header>
+
+<!-- Mobile sidebar -->
+<div class="hl-sidebar" id="hlSidebar">
+  <button class="hl-sidebar-close" id="hlSidebarClose"><i class="fa-solid fa-xmark"></i></button>
+  <nav class="hl-sidebar-nav">
+    <a href="/products">View All</a>
+    <a href="/products?category=Sandals">Sandals</a>
+    <a href="/products?category=Slippers">Slippers</a>
+    <a href="/products?category=Courts">Courts</a>
+    <a href="/products?category=Comfort">Comfort</a>
+    <a href="/products?category=Khussa">Khussa</a>
+    <a href="/products?category=Moccasins">Moccasins</a>
+    <a href="/products?category=Ballerinas">Ballerinas</a>
+    <hr class="hl-divider">
+    <% if (currentUser) { %>
+      <a href="/profile">My Profile</a>
+      <form action="/logout" method="POST"><button type="submit" class="hl-sidebar-logout">Logout</button></form>
+    <% } else { %>
+      <a href="/login">Login</a>
+      <a href="/register">Register</a>
+    <% } %>
+  </nav>
+</div>
+<div class="hl-overlay" id="hlOverlay"></div>
+
+<!-- Flash messages -->
+<% if (successMessages && successMessages.length) { %>
+  <div class="hl-flash-wrap">
+    <% successMessages.forEach(m => { %><div class="hl-flash hl-flash-success"><i class="fa-solid fa-circle-check"></i> <%= m %></div><% }) %>
+  </div>
+<% } %>
+
+
+<!-- ═══════════ HERO CAROUSEL ═══════════ -->
+<section class="hl-hero" id="hlHero">
+  <div class="hl-slides" id="hlSlides">
+
+    <div class="hl-slide hl-slide-active">
+      <div class="hl-slide-bg" style="background-image:url('/images/image1.webp')"></div>
+      <div class="hl-slide-overlay"></div>
+      <div class="hl-slide-content">
+        <p class="hl-slide-tag">New Arrivals 2026</p>
+        <h1 class="hl-slide-title">Step Into<br><em>Elegance</em></h1>
+        <p class="hl-slide-sub">Premium Women's Footwear Collection</p>
+        <div class="hl-slide-btns">
+          <a href="/products" class="hl-btn-primary">Shop Now</a>
+          <a href="/products" class="hl-btn-outline">Explore Collection</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hl-slide">
+      <div class="hl-slide-bg" style="background-image:url('/images/image5.webp')"></div>
+      <div class="hl-slide-overlay"></div>
+      <div class="hl-slide-content">
+        <p class="hl-slide-tag">Summer Edit</p>
+        <h1 class="hl-slide-title">Summer<br><em>Collection</em></h1>
+        <p class="hl-slide-sub">Sandals, Flats & Open-Toe Perfection</p>
+        <div class="hl-slide-btns">
+          <a href="/products?category=Sandals" class="hl-btn-primary">Shop Sandals</a>
+          <a href="/products?category=Flats" class="hl-btn-outline">View Flats</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hl-slide">
+      <div class="hl-slide-bg" style="background-image:url('/images/image16.webp')"></div>
+      <div class="hl-slide-overlay"></div>
+      <div class="hl-slide-content">
+        <p class="hl-slide-tag">Luxury Heels</p>
+        <h1 class="hl-slide-title">Walk Tall,<br><em>Walk Proud</em></h1>
+        <p class="hl-slide-sub">Our Most Coveted Heels & Pumps</p>
+        <div class="hl-slide-btns">
+          <a href="/products?category=Heels" class="hl-btn-primary">Shop Heels</a>
+          <a href="/products?category=Pumps" class="hl-btn-outline">View Pumps</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hl-slide">
+      <div class="hl-slide-bg" style="background-image:url('/images/image2.webp')"></div>
+      <div class="hl-slide-overlay"></div>
+      <div class="hl-slide-content">
+        <p class="hl-slide-tag">Accessories Edit</p>
+        <h1 class="hl-slide-title">The Complete<br><em>Look</em></h1>
+        <p class="hl-slide-sub">Handbags, Khussas & Accessories</p>
+        <div class="hl-slide-btns">
+          <a href="/products?category=Handbags" class="hl-btn-primary">Shop Bags</a>
+          <a href="/products?category=Khussas" class="hl-btn-outline">View Khussas</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hl-slide">
+      <div class="hl-slide-bg" style="background-image:url('/images/image9.webp')"></div>
+      <div class="hl-slide-overlay"></div>
+      <div class="hl-slide-content">
+        <p class="hl-slide-tag">Trending Styles</p>
+        <h1 class="hl-slide-title">Trending<br><em>Right Now</em></h1>
+        <p class="hl-slide-sub">The Styles Everyone Is Wearing</p>
+        <div class="hl-slide-btns">
+          <a href="/products" class="hl-btn-primary">Shop Trending</a>
+          <a href="/products" class="hl-btn-outline">View All</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="hl-hero-arrow hl-hero-prev" id="hlPrev" aria-label="Previous">
+    <i class="fa-solid fa-chevron-left"></i>
+  </button>
+  <button class="hl-hero-arrow hl-hero-next" id="hlNext" aria-label="Next">
+    <i class="fa-solid fa-chevron-right"></i>
+  </button>
+
+  <div class="hl-hero-dots" id="hlDots">
+    <button class="hl-dot hl-dot-active" data-slide="0"></button>
+    <button class="hl-dot" data-slide="1"></button>
+    <button class="hl-dot" data-slide="2"></button>
+    <button class="hl-dot" data-slide="3"></button>
+    <button class="hl-dot" data-slide="4"></button>
+  </div>
+</section>
+
+
+<!-- ═══════════ CATEGORY CARDS ═══════════ -->
+<section class="hl-section hl-section-light">
+  <div class="hl-container">
+    <div class="hl-section-head hl-animate-up">
+      <h2>Shop By Category</h2>
+      <p>Find your perfect style across our curated collections</p>
+    </div>
+    <div class="hl-cat-grid">
+      <a href="/products?category=Heels" class="hl-cat-card hl-animate-up">
+        <div class="hl-cat-img" style="background-image:url('/images/image1.webp')"></div>
+        <div class="hl-cat-label"><span>Heels</span></div>
+      </a>
+      <a href="/products?category=Sandals" class="hl-cat-card hl-animate-up">
+        <div class="hl-cat-img" style="background-image:url('/images/image6.webp')"></div>
+        <div class="hl-cat-label"><span>Sandals</span></div>
+      </a>
+      <a href="/products?category=Flats" class="hl-cat-card hl-animate-up">
+        <div class="hl-cat-img" style="background-image:url('/images/image10.webp')"></div>
+        <div class="hl-cat-label"><span>Flats</span></div>
+      </a>
+      <a href="/products?category=Courts" class="hl-cat-card">
+        <div class="hl-cat-img" style="background-image:url('/images/image13.webp')"></div>
+        <div class="hl-cat-label"><span>Courts</span></div>
+       </a>
+
+      <a href="/products?category=Pumps" class="hl-cat-card hl-animate-up">
+        <div class="hl-cat-img" style="background-image:url('/images/image16.webp')"></div>
+        <div class="hl-cat-label"><span>Pumps</span></div>
+      </a>
+      <a href="/products?category=Khussas" class="hl-cat-card hl-animate-up">
+        <div class="hl-cat-img" style="background-image:url('/images/image19.webp')"></div>
+        <div class="hl-cat-label"><span>Khussas</span></div>
+      </a>
+      <a href="/products?category=Slippers" class="hl-cat-card">
+        <div class="hl-cat-img" style="background-image:url('/images/image2.webp')"></div>
+        <div class="hl-cat-label"><span>Slippers</span></div>
+       </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════ FEATURED COLLECTION ═══════════ -->
+<section class="hl-section hl-section-cream">
+  <div class="hl-container">
+    <div class="hl-section-head hl-animate-up">
+      <h2>Featured Collection</h2>
+      <p>Styles our team loves this season</p>
+    </div>
+
+    <% if (featured && featured.length > 0) { %>
+    <div class="hl-product-grid">
+      <% featured.slice(0, 8).forEach((p, i) => { %>
+      <a href="/products" class="hl-product-card hl-animate-up" style="animation-delay: <%= i * 60 %>ms">
+        <div class="hl-product-img-wrap">
+          <img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy">
+          <% if (p.newArrival) { %><span class="hl-badge-new">NEW</span><% } %>
+          <% if (p.discount > 0) { %><span class="hl-badge-sale">-<%= p.discount %>%</span><% } %>
+        </div>
+        <div class="hl-product-info">
+          <p class="hl-product-cat"><%= p.category %></p>
+          <h3><%= p.name %></h3>
+          <div class="hl-product-stars">
+            <% for(let s=1;s<=5;s++){%><i class="fa-<%= s<=Math.round(p.rating)?'solid':'regular' %> fa-star"></i><% } %>
+            <span>(<%= p.rating %>)</span>
+          </div>
+          <div class="hl-product-price">
+            <% if (p.oldPrice > p.price) { %><s>PKR <%= p.oldPrice.toLocaleString() %></s><% } %>
+            <strong>PKR <%= p.price.toLocaleString() %></strong>
+          </div>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+    <% } else { %>
+    <div class="hl-product-grid">
+      <% for(let i=1;i<=8;i++) { %>
+      <a href="/products" class="hl-product-card hl-animate-up">
+        <div class="hl-product-img-wrap">
+          <img src="/images/image<%= i %>.webp" alt="Product <%= i %>" loading="lazy">
+        </div>
+        <div class="hl-product-info">
+          <p class="hl-product-cat">Footwear</p>
+          <h3>Style No. <%= 42800 + i %></h3>
+          <div class="hl-product-price"><strong>PKR <%= (4999 + i * 200).toLocaleString() %></strong></div>
+        </div>
+      </a>
+      <% } %>
+    </div>
+    <% } %>
+
+    <div class="hl-section-cta hl-animate-up">
+      <a href="/products" class="hl-btn-dark">View All Products</a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════ IMAGE STRIP ═══════════ -->
+<section class="hl-strip">
+  <div class="hl-strip-track" id="hlStrip">
+    <% for(let i=1;i<=20;i++) { %>
+    <div class="hl-strip-item" style="background-image:url('/images/image<%= i %>.webp')"></div>
+    <% } %>
+    <% for(let i=1;i<=20;i++) { %>
+    <div class="hl-strip-item" style="background-image:url('/images/image<%= i %>.webp')"></div>
+    <% } %>
+  </div>
+</section>
+
+
+<!-- ═══════════ NEW ARRIVALS ═══════════ -->
+<section class="hl-section hl-section-light">
+  <div class="hl-container">
+    <div class="hl-section-head hl-animate-up">
+      <h2>New Arrivals</h2>
+      <p>Fresh styles added this season — be the first to wear them</p>
+    </div>
+    <div class="hl-quad-grid">
+      <a href="/products" class="hl-quad-card hl-animate-up">
+        <div class="hl-quad-img" style="background-image:url('/images/image11.webp')"></div>
+        <div class="hl-quad-info"><p>Ballerinas</p><span>From PKR 4,799</span></div>
+      </a>
+      <a href="/products" class="hl-quad-card hl-animate-up">
+        <div class="hl-quad-img" style="background-image:url('/images/image14.webp')"></div>
+        <div class="hl-quad-info"><p>Comfort Collection</p><span>From PKR 6,399</span></div>
+      </a>
+      <a href="/products" class="hl-quad-card hl-animate-up">
+        <div class="hl-quad-img" style="background-image:url('/images/image17.webp')"></div>
+        <div class="hl-quad-info"><p>Courts</p><span>From PKR 5,599</span></div>
+      </a>
+      <a href="/products" class="hl-quad-card hl-animate-up">
+        <div class="hl-quad-img" style="background-image:url('/images/image20.webp')"></div>
+        <div class="hl-quad-info"><p>Slippers</p><span>From PKR 4,399</span></div>
+      </a>
+    </div>
+    <div class="hl-section-cta hl-animate-up">
+      <a href="/products" class="hl-btn-outline-dark">Explore New Arrivals</a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════ BEST SELLERS STRIP ═══════════ -->
+<section class="hl-section hl-section-dark">
+  <div class="hl-container">
+    <div class="hl-section-head hl-animate-up" style="color:#fff">
+      <h2>Best Sellers</h2>
+      <p style="color:rgba(255,255,255,0.6)">Our most loved pieces, loved for good reason</p>
+    </div>
+    <div class="hl-best-grid">
+      <% const bestImgs = [3,7,12,15,18,8]; %>
+      <% bestImgs.forEach((n,i) => { %>
+      <a href="/products" class="hl-best-card hl-animate-up" style="animation-delay:<%=i*80%>ms">
+        <div class="hl-best-img" style="background-image:url('/images/image<%= n %>.webp')"></div>
+        <div class="hl-best-num"><%= String(i+1).padStart(2,'0') %></div>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════ TESTIMONIALS ═══════════ -->
+<section class="hl-section hl-section-cream">
+  <div class="hl-container">
+    <div class="hl-section-head hl-animate-up">
+      <h2>What Our Customers Say</h2>
+    </div>
+    <div class="hl-testimonials">
+      <div class="hl-testimonial hl-animate-up">
+        <div class="hl-stars">★★★★★</div>
+        <p>"Absolutely stunning quality. The heels I ordered were exactly as pictured and incredibly comfortable. Will definitely order again!"</p>
+        <strong>— Ayesha K., Lahore</strong>
+      </div>
+      <div class="hl-testimonial hl-animate-up">
+        <div class="hl-stars">★★★★★</div>
+        <p>"Fast delivery and beautiful packaging. The sandals are perfect for summer. Love the variety of sizes available."</p>
+        <strong>— Fatima R., Karachi</strong>
+      </div>
+      <div class="hl-testimonial hl-animate-up">
+        <div class="hl-stars">★★★★★</div>
+        <p>"The khussa I bought was so beautifully crafted. You can tell so much care goes into every piece. Highly recommend!"</p>
+        <strong>— Zara M., Islamabad</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════ NEWSLETTER ═══════════ -->
+<section class="hl-newsletter hl-animate-up">
+  <div class="hl-container">
+    <div class="hl-newsletter-inner">
+      <div class="hl-newsletter-text">
+        <h2>Stay In The Loop</h2>
+        <p>Get the latest trends and exclusive offers straight to your inbox.</p>
+      </div>
+      <form class="hl-newsletter-form" onsubmit="hlNewsletterSubmit(event)">
+        <input type="email" placeholder="Your email address" required>
+        <button type="submit">Subscribe</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer class="hl-footer">
+  <div class="hl-footer-inner">
+    <div class="hl-footer-col hl-footer-brand">
+      <a href="/" class="hl-footer-logo"><img src="/images/logo.svg" alt="Unze London"></a>
+      <p>Premium women's footwear and fashion. Crafted for the modern woman who walks with elegance.</p>
+      <div class="hl-footer-socials">
+        <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+        <a href="#" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+      </div>
+    </div>
+    <div class="hl-footer-col">
+      <h4>Shop</h4>
+      <a href="/products?category=Heels">Heels</a>
+      <a href="/products?category=Sandals">Sandals</a>
+      <a href="/products?category=Flats">Flats</a>
+      <a href="/products?category=Sneakers">Sneakers</a>
+      <a href="/products?category=Pumps">Pumps</a>
+      <a href="/products?category=Khussas">Khussas</a>
+      <a href="/products?category=Handbags">Handbags</a>
+    </div>
+    <div class="hl-footer-col">
+      <h4>Help</h4>
+      <a href="#">FAQs</a>
+      <a href="#">Size Guide</a>
+      <a href="#">Returns Policy</a>
+      <a href="#">Shipping Information</a>
+      <a href="#">Track My Order</a>
+      <a href="#">Contact Us</a>
+    </div>
+    <div class="hl-footer-col">
+      <h4>Company</h4>
+      <a href="#">About Us</a>
+      <a href="#">Careers</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Store Locator</a>
+    </div>
+  </div>
+  <div class="hl-footer-bottom">
+    <p>&copy; 2026 Unze London. All rights reserved.</p>
+    <p>Designed with elegance, built with care.</p>
+  </div>
+</footer>
+
+
+<!-- ═══════════ JAVASCRIPT ═══════════ -->
+<script>
+// ── Hamburger / Sidebar ──────────────────────────────────
+const hlHamburger = document.getElementById('hlHamburger');
+const hlSidebar   = document.getElementById('hlSidebar');
+const hlSidebarClose = document.getElementById('hlSidebarClose');
+const hlOverlay   = document.getElementById('hlOverlay');
+
+function openSidebar()  { hlSidebar.classList.add('open'); hlOverlay.classList.add('active'); document.body.style.overflow='hidden'; }
+function closeSidebar() { hlSidebar.classList.remove('open'); hlOverlay.classList.remove('active'); document.body.style.overflow=''; }
+
+hlHamburger.addEventListener('click', openSidebar);
+hlSidebarClose.addEventListener('click', closeSidebar);
+hlOverlay.addEventListener('click', closeSidebar);
+
+// ── Search toggle ────────────────────────────────────────
+const hlSearchBtn = document.getElementById('hlSearchBtn');
+const hlSearchBar = document.getElementById('hlSearchBar');
+hlSearchBtn.addEventListener('click', () => {
+  hlSearchBar.classList.toggle('open');
+  if (hlSearchBar.classList.contains('open')) document.getElementById('hlSearchInput').focus();
+});
+
+// ── Sticky header shadow ─────────────────────────────────
+window.addEventListener('scroll', () => {
+  const h = document.getElementById('hlHeader');
+  h.style.boxShadow = window.scrollY > 10 ? '0 4px 20px rgba(0,0,0,0.09)' : 'none';
+}, { passive: true });
+
+// ── Hero Carousel ────────────────────────────────────────
+const slides = document.querySelectorAll('.hl-slide');
+const dots   = document.querySelectorAll('.hl-dot');
+let current  = 0;
+let timer;
+
+function goToSlide(n) {
+  slides[current].classList.remove('hl-slide-active');
+  dots[current].classList.remove('hl-dot-active');
+  current = (n + slides.length) % slides.length;
+  slides[current].classList.add('hl-slide-active');
+  dots[current].classList.add('hl-dot-active');
+}
+
+function nextSlide() { goToSlide(current + 1); }
+function prevSlide() { goToSlide(current - 1); }
+
+function startTimer() { timer = setInterval(nextSlide, 5000); }
+function resetTimer()  { clearInterval(timer); startTimer(); }
+
+document.getElementById('hlNext').addEventListener('click', () => { nextSlide(); resetTimer(); });
+document.getElementById('hlPrev').addEventListener('click', () => { prevSlide(); resetTimer(); });
+dots.forEach(d => d.addEventListener('click', () => { goToSlide(+d.dataset.slide); resetTimer(); }));
+
+// Touch swipe on hero
+let txStart = 0;
+const heroEl = document.getElementById('hlHero');
+heroEl.addEventListener('touchstart', e => { txStart = e.touches[0].clientX; }, { passive: true });
+heroEl.addEventListener('touchend', e => {
+  const diff = txStart - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 40) { diff > 0 ? nextSlide() : prevSlide(); resetTimer(); }
+}, { passive: true });
+
+startTimer();
+
+// ── Scroll-triggered animations ──────────────────────────
+const animEls = document.querySelectorAll('.hl-animate-up');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('hl-visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+animEls.forEach(el => observer.observe(el));
+
+// ── Auto-scrolling image strip ────────────────────────────
+(function() {
+  const track = document.getElementById('hlStrip');
+  if (!track) return;
+  let pos = 0;
+  const speed = 0.6;
+  const halfW = track.scrollWidth / 2;
+  function tick() {
+    pos += speed;
+    if (pos >= halfW) pos = 0;
+    track.style.transform = `translateX(-${pos}px)`;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+// ── Newsletter ────────────────────────────────────────────
+function hlNewsletterSubmit(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.textContent = 'Subscribed!';
+  btn.style.background = '#2a7a4b';
+  e.target.reset();
+  setTimeout(() => { btn.textContent = 'Subscribe'; btn.style.background = ''; }, 3000);
+}
+
+// ── Flash message auto-dismiss ────────────────────────────
+setTimeout(() => {
+  document.querySelectorAll('.hl-flash').forEach(f => {
+    f.style.transition = 'opacity 0.5s';
+    f.style.opacity = '0';
+    setTimeout(() => f.remove(), 500);
+  });
+}, 4000);
+</script>
+
+</body>
+</html>

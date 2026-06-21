@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | Unze London</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/products.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+  <style>
+    /* ── Checkout page styles ── */
+    .co-wrap { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 5rem; font-family: 'Segoe UI', sans-serif; }
+    .co-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .co-sub { color: #999; font-size: 0.85rem; margin-bottom: 2rem; border-bottom: 1px solid #e8ddd0; padding-bottom: 1rem; }
+    .co-layout { display: grid; grid-template-columns: 1fr 380px; gap: 3rem; align-items: start; }
+    /* Left column */
+    .co-left { display: flex; flex-direction: column; gap: 1.5rem; }
+    .co-card { border: 1px solid #e8ddd0; border-radius: 4px; padding: 1.75rem; background: #fff; }
+    .co-card-title { font-size: 1rem; font-weight: 700; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.6rem; }
+    .co-step-num { width: 26px; height: 26px; background: #111; color: #fff; border-radius: 50%; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .co-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .co-form-full { grid-column: 1 / -1; }
+    .co-field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .co-field label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; color: #555; }
+    .co-field input, .co-field select, .co-field textarea {
+      padding: 0.7rem 0.9rem; border: 1.5px solid #e8ddd0; border-radius: 2px;
+      font-size: 0.88rem; outline: none; transition: border-color 0.2s; font-family: inherit;
+    }
+    .co-field input:focus, .co-field select:focus, .co-field textarea:focus { border-color: #111; }
+    /* Payment options */
+    .co-pay-opts { display: flex; flex-direction: column; gap: 0.6rem; }
+    .co-pay-opt { display: flex; align-items: center; gap: 0; cursor: pointer; }
+    .co-pay-opt input[type="radio"] { display: none; }
+    .co-pay-label {
+      display: flex; align-items: center; gap: 0.85rem;
+      width: 100%; padding: 0.85rem 1rem;
+      border: 1.5px solid #e8ddd0; border-radius: 2px;
+      transition: border-color 0.2s, background 0.2s; cursor: pointer;
+    }
+    .co-pay-opt input:checked + .co-pay-label { border-color: #111; background: #f8f5f0; }
+    .co-pay-icon { font-size: 1.1rem; width: 22px; text-align: center; color: #555; }
+    .co-pay-text strong { display: block; font-size: 0.85rem; font-weight: 700; }
+    .co-pay-text small { font-size: 0.72rem; color: #999; }
+    /* Right column — order summary */
+    .co-summary { border: 1px solid #e8ddd0; border-radius: 4px; padding: 1.75rem; background: #f8f5f0; position: sticky; top: 100px; }
+    .co-summary h3 { font-size: 1rem; font-weight: 700; margin-bottom: 1.25rem; }
+    .co-sum-items { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem; }
+    .co-sum-item { display: flex; align-items: center; gap: 0.75rem; }
+    .co-sum-item img { width: 52px; height: 60px; object-fit: cover; border-radius: 2px; flex-shrink: 0; }
+    .co-sum-item-info { flex: 1; }
+    .co-sum-item-info p { font-size: 0.82rem; font-weight: 600; }
+    .co-sum-item-info small { font-size: 0.72rem; color: #999; }
+    .co-sum-item-price { font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+    .co-divider { height: 1px; background: #e8ddd0; margin: 1rem 0; }
+    .co-sum-row { display: flex; justify-content: space-between; font-size: 0.85rem; color: #555; margin-bottom: 0.5rem; }
+    .co-sum-total { font-size: 1rem; font-weight: 700; color: #111; border-top: 1px solid #e8ddd0; padding-top: 0.75rem; margin-top: 0.75rem; display: flex; justify-content: space-between; }
+    .co-place-btn {
+      display: block; width: 100%; margin-top: 1.25rem; padding: 1rem;
+      background: #111; color: #fff; text-align: center;
+      font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; border: 2px solid #111; border-radius: 2px;
+      cursor: pointer; font-family: inherit; transition: background 0.2s, color 0.2s;
+    }
+    .co-place-btn:hover { background: transparent; color: #111; }
+    .co-secure { text-align: center; font-size: 0.72rem; color: #aaa; margin-top: 0.65rem; display: flex; align-items: center; justify-content: center; gap: 0.3rem; }
+    .co-empty { text-align: center; padding: 5rem 2rem; }
+    .co-empty i { font-size: 3rem; color: #e8ddd0; display: block; margin-bottom: 1rem; }
+    @media (max-width: 800px) {
+      .co-layout { grid-template-columns: 1fr; }
+      .co-summary { position: static; }
+      .co-form-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) { .co-wrap { padding: 1rem 1rem 4rem; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="main-panel">
+    <div class="left-panel"><div class="menue" id="hamburger"></div></div>
+    <a href="/" class="logo" aria-label="Unze London home"></a>
+    <div class="right-panel">
+      <div class="search"></div>
+      <a href="/cart" class="shoppingcart pl-cart-icon-wrap" title="View Cart">
+        <% if (currentUser && typeof cartCount !== 'undefined' && cartCount > 0) { %>
+          <span class="pl-cart-count"><%= cartCount %></span>
+        <% } %>
+      </a>
+      <div class="auth-nav">
+        <% if (currentUser) { %>
+          <a href="/profile">My Profile</a>
+          <% if (currentUser.role === "admin") { %><a href="/admin">Admin</a><a href="/sales">Sales</a><% } %>
+          <form action="/logout" method="POST"><button type="submit">Logout</button></form>
+        <% } else { %>
+          <a href="/login">Login</a><a href="/register">Register</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  <nav class="top-nav">
+    <div class="navbar" id="navbar">
+      <a href="/products">VIEW ALL</a>
+      <a href="/products?category=Sandals">SANDALS</a>
+      <a href="/products?category=Slippers">SLIPPERS</a>
+      <a href="/products?category=Courts">COURTS</a>
+      <a href="/products?category=Comfort">COMFORT</a>
+      <a href="/products?category=Khussa">KHUSSA</a>
+      <a href="/products?category=Moccasins">MOCCASINS</a>
+      <a href="/products?category=Ballerinas">BALLERINAS</a>
+    </div>
+  </nav>
+</header>
+
+<% if (successMessages && successMessages.length) { %>
+  <div class="page-flashes"><% successMessages.forEach(m=>{%><div class="flash success"><%= m %></div><%})%></div>
+<% } %>
+<% if (errorMessages && errorMessages.length) { %>
+  <div class="page-flashes"><% errorMessages.forEach(m=>{%><div class="flash error"><%= m %></div><%})%></div>
+<% } %>
+
+<main>
+<div class="co-wrap">
+  <h1 class="co-title">Checkout</h1>
+  <p class="co-sub">Complete your order below</p>
+
+  <% if (!items || items.length === 0) { %>
+  <div class="co-empty">
+    <i class="fa-solid fa-bag-shopping"></i>
+    <h2>Your cart is empty</h2>
+    <p style="color:#999;margin-bottom:1.5rem">Add some items before checking out.</p>
+    <a href="/products" style="display:inline-block;padding:0.85rem 2rem;background:#111;color:#fff;font-size:0.82rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;border-radius:2px;">Shop Now</a>
+  </div>
+  <% } else { %>
+
+  <form action="/checkout/place" method="POST">
+  <div class="co-layout">
+
+    <!-- LEFT: Shipping + Payment -->
+    <div class="co-left">
+
+      <!-- Shipping Details -->
+      <div class="co-card">
+        <h2 class="co-card-title"><span class="co-step-num">1</span> Shipping Details</h2>
+        <div class="co-form-grid">
+          <div class="co-field">
+            <label>Full Name *</label>
+            <input type="text" name="fullName" required placeholder="Your full name">
+          </div>
+          <div class="co-field">
+            <label>Phone Number *</label>
+            <input type="tel" name="phone" required placeholder="03XX-XXXXXXX">
+          </div>
+          <div class="co-field co-form-full">
+            <label>Street Address *</label>
+            <input type="text" name="address" required placeholder="House no., Street, Area">
+          </div>
+          <div class="co-field">
+            <label>City *</label>
+            <select name="city" required>
+              <option value="">Select City</option>
+              <option>Karachi</option><option>Lahore</option><option>Islamabad</option>
+              <option>Rawalpindi</option><option>Faisalabad</option><option>Multan</option>
+              <option>Peshawar</option><option>Quetta</option><option>Sialkot</option>
+              <option>Gujranwala</option><option>Hyderabad</option><option>Other</option>
+            </select>
+          </div>
+          <div class="co-field">
+            <label>Postal Code</label>
+            <input type="text" name="postalCode" placeholder="54000">
+          </div>
+          <div class="co-field co-form-full">
+            <label>Order Notes (optional)</label>
+            <textarea name="notes" rows="2" placeholder="Any special instructions…"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Method -->
+      <div class="co-card">
+        <h2 class="co-card-title"><span class="co-step-num">2</span> Payment Method</h2>
+        <div class="co-pay-opts">
+          <label class="co-pay-opt">
+            <input type="radio" name="paymentMethod" value="cod" checked>
+            <div class="co-pay-label">
+              <i class="fa-solid fa-money-bill-wave co-pay-icon"></i>
+              <div class="co-pay-text"><strong>Cash on Delivery</strong><small>Pay when your order arrives</small></div>
+            </div>
+          </label>
+          <label class="co-pay-opt">
+            <input type="radio" name="paymentMethod" value="jazzcash">
+            <div class="co-pay-label">
+              <i class="fa-solid fa-mobile-screen-button co-pay-icon"></i>
+              <div class="co-pay-text"><strong>JazzCash</strong><small>Pay via JazzCash mobile wallet</small></div>
+            </div>
+          </label>
+          <label class="co-pay-opt">
+            <input type="radio" name="paymentMethod" value="easypaisa">
+            <div class="co-pay-label">
+              <i class="fa-solid fa-wallet co-pay-icon"></i>
+              <div class="co-pay-text"><strong>EasyPaisa</strong><small>Pay via EasyPaisa mobile wallet</small></div>
+            </div>
+          </label>
+          <label class="co-pay-opt">
+            <input type="radio" name="paymentMethod" value="card">
+            <div class="co-pay-label">
+              <i class="fa-regular fa-credit-card co-pay-icon"></i>
+              <div class="co-pay-text"><strong>Debit / Credit Card</strong><small>Visa, Mastercard accepted</small></div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+    </div><!-- /co-left -->
+
+    <!-- RIGHT: Order Summary -->
+    <div class="co-summary">
+      <h3>Order Summary</h3>
+      <div class="co-sum-items">
+        <% items.forEach(item => { %>
+        <div class="co-sum-item">
+          <img src="<%= item.image || '/images/image1.webp' %>" alt="<%= item.name %>">
+          <div class="co-sum-item-info">
+            <p><%= item.name %></p>
+            <small>Qty: <%= item.quantity %><% if(item.color){%> · <%= item.color %><%}%><% if(item.size){%> · Size <%= item.size %><%}%></small>
+          </div>
+          <span class="co-sum-item-price">PKR <%= (item.price * item.quantity).toLocaleString() %></span>
+        </div>
+        <% }) %>
+      </div>
+      <div class="co-divider"></div>
+      <div class="co-sum-row"><span>Subtotal</span><span>PKR <%= subtotal.toLocaleString() %></span></div>
+      <div class="co-sum-row"><span>Delivery</span><span>PKR 200</span></div>
+      <div class="co-sum-total"><span>Grand Total</span><span>PKR <%= (subtotal + 200).toLocaleString() %></span></div>
+      <button type="submit" class="co-place-btn">
+        <i class="fa-solid fa-lock"></i> Place Order
+      </button>
+      <p class="co-secure"><i class="fa-solid fa-shield-halved"></i> Your information is safe & secure</p>
+    </div>
+
+  </div>
+  </form>
+  <% } %>
+</div>
+</main>
+
+<footer>
+  <div class="email-section">
+    <p class="email-heading">GET THE LATEST TRENDS FIRST</p>
+    <p class="email-sub">Email address</p>
+    <div class="email-bar"><input type="text"><span>→</span></div>
+  </div>
+  <div class="socials-section">
+    <i class="fa-brands fa-facebook"></i><i class="fa-brands fa-youtube"></i>
+    <i class="fa-brands fa-instagram"></i><i class="fa-brands fa-tiktok"></i>
+  </div>
+  <div class="footer-bottom"><p>Copyright © 2026 Unze London</p></div>
+</footer>
+<script src="/script.js"></script>
+</body>
+</html>

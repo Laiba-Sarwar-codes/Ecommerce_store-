@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Cart | Unze London</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/products.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+  <style>
+    .cart-wrap { max-width: 900px; margin: 2rem auto; padding: 0 1.5rem 5rem; font-family: 'Segoe UI', sans-serif; }
+    .cart-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .cart-sub { color: #999; font-size: 0.85rem; margin-bottom: 2rem; border-bottom: 1px solid #e8ddd0; padding-bottom: 1rem; }
+    .cart-empty { text-align: center; padding: 5rem 2rem; }
+    .cart-empty i { font-size: 3rem; color: #e8ddd0; display: block; margin-bottom: 1rem; }
+    .cart-empty h2 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+    .cart-empty p { color: #999; margin-bottom: 1.5rem; }
+    .cart-row { display: grid; grid-template-columns: 80px 1fr auto; gap: 1.25rem; align-items: center; padding: 1.25rem 0; border-bottom: 1px solid #f0ede8; }
+    .cart-row img { width: 80px; height: 96px; object-fit: cover; border-radius: 2px; }
+    .cart-item-name { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .cart-item-meta { font-size: 0.75rem; color: #999; }
+    .cart-item-price { font-size: 0.95rem; font-weight: 700; white-space: nowrap; }
+    .cart-item-remove form { margin: 0; }
+    .cart-remove-btn { background: none; border: none; cursor: pointer; color: #bbb; font-size: 0.85rem; padding: 0.3rem; transition: color 0.2s; }
+    .cart-remove-btn:hover { color: #c0392b; }
+    .cart-summary { margin-top: 2rem; border: 1px solid #e8ddd0; border-radius: 4px; padding: 1.5rem; }
+    .cart-summary h3 { font-size: 1rem; font-weight: 700; margin-bottom: 1.25rem; }
+    .summary-row { display: flex; justify-content: space-between; font-size: 0.88rem; color: #555; margin-bottom: 0.6rem; }
+    .summary-total { border-top: 1px solid #e8ddd0; padding-top: 0.75rem; margin-top: 0.75rem; font-weight: 700; font-size: 1rem; color: #111; }
+    .cart-checkout-btn { display: block; width: 100%; margin-top: 1.25rem; padding: 0.9rem; background: #111; color: #fff; text-align: center; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; border-radius: 2px; transition: background 0.2s; }
+    .cart-checkout-btn:hover { background: #333; }
+    .cart-continue { display: block; text-align: center; margin-top: 0.75rem; font-size: 0.8rem; color: #999; text-decoration: underline; }
+    .cart-qty-badge { display: inline-block; background: #f0ede8; border-radius: 2px; padding: 0.15rem 0.5rem; font-size: 0.78rem; font-weight: 600; margin-top: 0.3rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="main-panel">
+    <div class="left-panel"><div class="menue" id="hamburger"></div></div>
+    <a href="/" class="logo" aria-label="Unze London home"></a>
+    <div class="right-panel">
+      <div class="search"></div>
+      <a href="/cart" class="shoppingcart pl-cart-icon-wrap" title="View Cart">
+        <% if (currentUser && typeof cartCount !== 'undefined' && cartCount > 0) { %>
+          <span class="pl-cart-count"><%= cartCount %></span>
+        <% } %>
+      </a>
+      <div class="auth-nav">
+        <% if (currentUser) { %>
+          <a href="/profile">My Profile</a>
+          <% if (currentUser.role === "admin") { %><a href="/admin">Admin</a><a href="/sales">Sales</a><% } %>
+          <form action="/logout" method="POST"><button type="submit">Logout</button></form>
+        <% } else { %>
+          <a href="/login">Login</a><a href="/register">Register</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  <nav class="top-nav">
+    <div class="navbar" id="navbar">
+      <a href="/products">VIEW ALL</a>
+      <a href="/products?category=Sandals">SANDALS</a>
+      <a href="/products?category=Slippers">SLIPPERS</a>
+      <a href="/products?category=Courts">COURTS</a>
+      <a href="/products?category=Comfort">COMFORT</a>
+      <a href="/products?category=Khussa">KHUSSA</a>
+      <a href="/products?category=Moccasins">MOCCASINS</a>
+      <a href="/products?category=Ballerinas">BALLERINAS</a>
+    </div>
+  </nav>
+</header>
+
+<% if (successMessages && successMessages.length) { %>
+  <div class="page-flashes"><% successMessages.forEach(m=>{%><div class="flash success"><%= m %></div><%})%></div>
+<% } %>
+<% if (errorMessages && errorMessages.length) { %>
+  <div class="page-flashes"><% errorMessages.forEach(m=>{%><div class="flash error"><%= m %></div><%})%></div>
+<% } %>
+
+<main>
+<div class="cart-wrap">
+  <h1 class="cart-title">My Cart</h1>
+  <p class="cart-sub"><%= items.length %> item<%= items.length !== 1 ? 's' : '' %> in your cart</p>
+
+  <% if (items.length === 0) { %>
+  <div class="cart-empty">
+    <i class="fa-solid fa-bag-shopping"></i>
+    <h2>Your cart is empty</h2>
+    <p>Looks like you haven't added anything yet.</p>
+    <a href="/products" class="pl-empty-btn" style="display:inline-block;padding:0.85rem 2rem;background:#111;color:#fff;font-size:0.82rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;border:2px solid #111;border-radius:2px;">Start Shopping</a>
+  </div>
+
+  <% } else { %>
+  <div class="cart-items">
+    <% items.forEach(item => { %>
+    <div class="cart-row">
+      <a href="/products/<%= item.product %>"><img src="<%= item.image || '/images/image1.webp' %>" alt="<%= item.name %>"></a>
+      <div>
+        <div class="cart-item-name"><%= item.name %></div>
+        <% if (item.color) { %><div class="cart-item-meta">Color: <%= item.color %></div><% } %>
+        <% if (item.size)  { %><div class="cart-item-meta">Size: <%= item.size %></div><% } %>
+        <span class="cart-qty-badge">Qty: <%= item.quantity %></span>
+      </div>
+      <div style="text-align:right">
+        <div class="cart-item-price">PKR <%= (item.price * item.quantity).toLocaleString() %></div>
+        <div class="cart-item-meta" style="margin-top:0.2rem">PKR <%= item.price.toLocaleString() %> each</div>
+        <form action="/cart/remove/<%= item._id %>" method="POST" style="margin-top:0.5rem">
+          <button type="submit" class="cart-remove-btn" title="Remove"><i class="fa-solid fa-trash-can"></i> Remove</button>
+        </form>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+
+  <div class="cart-summary">
+    <h3>Order Summary</h3>
+    <div class="summary-row"><span>Subtotal (<%= items.length %> items)</span><span>PKR <%= subtotal.toLocaleString() %></span></div>
+    <div class="summary-row"><span>Delivery</span><span>PKR 200</span></div>
+    <div class="summary-row summary-total"><span>Grand Total</span><span>PKR <%= (subtotal + 200).toLocaleString() %></span></div>
+    <a href="/checkout" class="cart-checkout-btn"><i class="fa-solid fa-lock"></i> Proceed to Checkout</a>
+    <a href="/products" class="cart-continue">Continue Shopping</a>
+  </div>
+  <% } %>
+</div>
+</main>
+
+<footer>
+  <div class="email-section">
+    <p class="email-heading">GET THE LATEST TRENDS FIRST</p>
+    <p class="email-sub">Email address</p>
+    <div class="email-bar"><input type="text"><span>→</span></div>
+  </div>
+  <div class="socials-section">
+    <i class="fa-brands fa-facebook"></i><i class="fa-brands fa-youtube"></i>
+    <i class="fa-brands fa-instagram"></i><i class="fa-brands fa-tiktok"></i>
+  </div>
+  <div class="footer-bottom"><p>Copyright © 2026 Unze London</p></div>
+</footer>
+<script src="/script.js"></script>
+</body>
+</html>

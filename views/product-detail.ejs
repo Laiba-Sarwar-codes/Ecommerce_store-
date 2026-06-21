@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= product.name %> | Unze London</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/product-detail.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+</head>
+<body>
+
+<!-- ═══ HEADER — identical to original ═══ -->
+<header>
+  <div class="main-panel">
+    <div class="left-panel">
+      <div class="menue" id="hamburger"></div>
+    </div>
+    <a href="/" class="logo" aria-label="Unze London home"></a>
+    <div class="right-panel">
+      <div class="search"></div>
+      <a href="/cart" class="shoppingcart pl-cart-icon-wrap" title="View Cart">
+        <% if (currentUser && typeof cartCount !== 'undefined' && cartCount > 0) { %>
+          <span class="pl-cart-count"><%= cartCount %></span>
+        <% } %>
+      </a>
+      <div class="auth-nav">
+        <% if (currentUser) { %>
+          <a href="/profile">My Profile</a>
+          <% if (currentUser.role === "admin") { %>
+            <a href="/admin">Admin</a>
+            <a href="/sales">Sales</a>
+          <% } %>
+          <form action="/logout" method="POST"><button type="submit">Logout</button></form>
+        <% } else { %>
+          <a href="/login">Login</a>
+          <a href="/register">Register</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  <nav class="top-nav">
+    <div class="navbar" id="navbar">
+      <a href="/products">VIEW ALL</a>
+      <a href="/products?category=Sandals">SANDALS</a>
+      <a href="/products?category=Slippers">SLIPPERS</a>
+      <a href="/products?category=Courts">COURTS</a>
+      <a href="/products?category=Comfort">COMFORT</a>
+      <a href="/products?category=Khussa">KHUSSA</a>
+      <a href="/products?category=Moccasins">MOCCASINS</a>
+      <a href="/products?category=Ballerinas">BALLERINAS</a>
+    </div>
+  </nav>
+</header>
+
+<% if (successMessages && successMessages.length) { %>
+  <div class="page-flashes"><% successMessages.forEach(m=>{%><div class="flash success"><%= m %></div><%})%></div>
+<% } %>
+<% if (errorMessages && errorMessages.length) { %>
+  <div class="page-flashes"><% errorMessages.forEach(m=>{%><div class="flash error"><%= m %></div><%})%></div>
+<% } %>
+
+<main>
+<div class="pd-wrap">
+
+  <!-- BREADCRUMB -->
+  <div class="pd-breadcrumb">
+    <a href="/">Home</a><span>/</span>
+    <a href="/products">Products</a><span>/</span>
+    <a href="/products?category=<%= product.category %>"><%= product.category %></a><span>/</span>
+    <span><%= product.name %></span>
+  </div>
+
+  <!-- ═══ MAIN LAYOUT ═══ -->
+  <div class="pd-layout">
+
+    <!-- LEFT — Gallery -->
+    <div class="pd-gallery">
+      <div class="pd-main-img-wrap">
+        <img src="<%= gallery[0] %>" alt="<%= product.name %>" class="pd-main-img" id="pdMainImg">
+        <% if (product.discount > 0) { %>
+          <div class="pd-discount-tag">-<%= product.discount %>%</div>
+        <% } %>
+        <% if (product.newArrival) { %>
+          <div class="pd-new-tag">NEW</div>
+        <% } %>
+      </div>
+      <div class="pd-thumbs">
+        <% gallery.forEach((img, i) => { %>
+        <button
+          class="pd-thumb <%= i === 0 ? 'pd-thumb-active' : '' %>"
+          onclick="pdSwitchImg('<%= img %>', this)"
+          aria-label="View image <%= i+1 %>"
+        >
+          <img src="<%= img %>" alt="Thumbnail <%= i+1 %>">
+        </button>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- RIGHT — Info -->
+    <div class="pd-info">
+
+      <p class="pd-category-tag"><a href="/products?category=<%= product.category %>"><%= product.category %></a></p>
+      <h1 class="pd-name"><%= product.name %></h1>
+
+      <!-- SKU -->
+      <% const sku = product.sku || product._id.toString().slice(-6).toUpperCase(); %>
+      <p class="pd-sku">SKU: <%= sku %></p>
+
+      <!-- Rating -->
+      <div class="pd-rating-row">
+        <div class="pd-stars">
+          <% for(let s=1;s<=5;s++){%>
+            <i class="fa-<%=s<=Math.round(product.rating)?'solid':'regular'%> fa-star"></i>
+          <%}%>
+        </div>
+        <span class="pd-rating-val"><%= product.rating %> / 5</span>
+      </div>
+
+      <!-- Price block -->
+      <div class="pd-price-block">
+        <% if (product.oldPrice > product.price) { %>
+          <span class="pd-old-price">PKR <%= product.oldPrice.toLocaleString() %></span>
+          <span class="pd-badge-discount">-<%= product.discount %>%</span>
+        <% } %>
+        <span class="pd-sale-price">PKR <%= product.price.toLocaleString() %></span>
+      </div>
+
+      <!-- Stock -->
+      <p class="pd-stock-line">
+        <% if (product.stock === 0) { %>
+          <span class="pd-stock-out"><i class="fa-solid fa-circle-xmark"></i> Out of Stock</span>
+        <% } else if (product.stock <= 5) { %>
+          <span class="pd-stock-low"><i class="fa-solid fa-triangle-exclamation"></i> Only <%= product.stock %> left</span>
+        <% } else { %>
+          <span class="pd-stock-ok"><i class="fa-solid fa-circle-check"></i> In Stock (<%= product.stock %> available)</span>
+        <% } %>
+      </p>
+
+      <!-- Installments -->
+      <div class="pd-installments">
+        <div class="pd-inst-icon"><i class="fa-solid fa-credit-card"></i></div>
+        <div>
+          <strong>Pay in Easy Installments</strong>
+          <p>PKR <%= Math.round(product.price / 3).toLocaleString() %> × 3 months — Interest Free</p>
+          <small>Applicable on min. spend of PKR 4,000</small>
+        </div>
+      </div>
+
+      <!-- Payment icons -->
+      <div class="pd-payment-methods">
+        <span class="pd-pay-chip"><i class="fa-solid fa-money-bill-wave"></i> Cash on Delivery</span>
+        <span class="pd-pay-chip"><i class="fa-solid fa-mobile-screen-button"></i> JazzCash</span>
+        <span class="pd-pay-chip"><i class="fa-solid fa-wallet"></i> EasyPaisa</span>
+        <span class="pd-pay-chip"><i class="fa-regular fa-credit-card"></i> Debit/Credit Card</span>
+      </div>
+
+      <!-- Color selector -->
+      <div class="pd-option-section">
+        <p class="pd-option-label">Color: <strong id="pdSelectedColor">Beige</strong></p>
+        <div class="pd-colors">
+          <% const colors = ['Beige','Black','Brown','White']; %>
+          <% colors.forEach((c, i) => { %>
+          <button
+            class="pd-color-btn <%= i===0 ? 'pd-color-active' : '' %>"
+            data-color="<%= c %>"
+            onclick="pdSelectColor(this)"
+            title="<%= c %>"
+          >
+            <span class="pd-color-dot pd-color-<%= c.toLowerCase() %>"></span>
+            <span><%= c %></span>
+          </button>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- Size selector -->
+      <div class="pd-option-section">
+        <p class="pd-option-label">Size: <strong id="pdSelectedSize">Select Size</strong></p>
+        <div class="pd-sizes">
+          <% ['36','37','38','39','40','41'].forEach(s => { %>
+          <button class="pd-size-btn" data-size="<%= s %>" onclick="pdSelectSize(this)"><%= s %></button>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- Quantity + Add to Cart -->
+      <div class="pd-cart-row">
+        <div class="pd-qty">
+          <button class="pd-qty-btn" onclick="pdChangeQty(-1)">−</button>
+          <input type="number" id="pdQtyInput" value="1" min="1" max="<%= product.stock %>" readonly>
+          <button class="pd-qty-btn" onclick="pdChangeQty(1)">+</button>
+        </div>
+        <% if (currentUser) { %>
+          <button
+            class="pd-add-cart-btn"
+            id="pdAddCartBtn"
+            onclick="pdAddToCart('<%= product._id %>')"
+            <%= product.stock === 0 ? 'disabled' : '' %>
+          >
+            <i class="fa-solid fa-bag-shopping"></i>
+            <%= product.stock === 0 ? 'Out of Stock' : 'Add to Cart' %>
+          </button>
+        <% } else { %>
+          <a href="/login" class="pd-add-cart-btn pd-login-btn">
+            <i class="fa-solid fa-lock"></i> Login to Purchase
+          </a>
+        <% } %>
+      </div>
+
+      <!-- Accordions -->
+      <div class="pd-accordions">
+
+        <div class="pd-accordion">
+          <button class="pd-acc-btn" onclick="pdToggleAcc(this)">
+            <span><i class="fa-regular fa-comment"></i> Product Description</span>
+            <i class="fa-solid fa-plus pd-acc-icon"></i>
+          </button>
+          <div class="pd-acc-body">
+            <p>Premium quality women's footwear crafted with attention to detail. Designed for the modern woman who values both style and comfort. Features a cushioned footbed for all-day wear and a non-slip sole for stability.</p>
+          </div>
+        </div>
+
+        <div class="pd-accordion">
+          <button class="pd-acc-btn" onclick="pdToggleAcc(this)">
+            <span><i class="fa-solid fa-circle-info"></i> Product Information</span>
+            <i class="fa-solid fa-plus pd-acc-icon"></i>
+          </button>
+          <div class="pd-acc-body">
+            <ul>
+              <li>Category: <strong><%= product.category %></strong></li>
+              <li>SKU: <strong><%= sku %></strong></li>
+              <li>Available Sizes: <strong>36 – 41 (EU)</strong></li>
+              <li>Available Colors: <strong>Beige, Black, Brown, White</strong></li>
+              <li>Material: Premium Faux Leather</li>
+              <li>Rating: <strong><%= product.rating %> / 5</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pd-accordion">
+          <button class="pd-acc-btn" onclick="pdToggleAcc(this)">
+            <span><i class="fa-solid fa-rotate-left"></i> Return & Exchange Policy</span>
+            <i class="fa-solid fa-plus pd-acc-icon"></i>
+          </button>
+          <div class="pd-acc-body">
+            <p>We offer a 30-day return and exchange policy on all unworn items in original packaging. Items must be in their original condition with all tags attached. Please contact customer service within 30 days of delivery to initiate a return or exchange.</p>
+          </div>
+        </div>
+
+        <div class="pd-accordion">
+          <button class="pd-acc-btn" onclick="pdToggleAcc(this)">
+            <span><i class="fa-solid fa-truck"></i> Shipping Information</span>
+            <i class="fa-solid fa-plus pd-acc-icon"></i>
+          </button>
+          <div class="pd-acc-body">
+            <ul>
+              <li>Standard Delivery: 3–5 working days — PKR 200</li>
+              <li>Express Delivery: 1–2 working days — PKR 400</li>
+              <li>Free delivery on orders above PKR 5,000</li>
+              <li>Cash on Delivery available across Pakistan</li>
+              <li>Orders placed before 2pm are dispatched same day</li>
+            </ul>
+          </div>
+        </div>
+
+      </div><!-- /pd-accordions -->
+    </div><!-- /pd-info -->
+  </div><!-- /pd-layout -->
+
+
+  <!-- ═══ YOU MAY ALSO LIKE ═══ -->
+  <% if (recommended && recommended.length > 0) { %>
+  <section class="pd-related-section">
+    <h2 class="pd-related-title">You May Also Like</h2>
+    <div class="pd-related-grid">
+      <% recommended.forEach(p => { %>
+      <a href="/products/<%= p._id %>" class="pd-rel-card">
+        <div class="pd-rel-img-wrap">
+          <img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy">
+          <% if (p.discount > 0) { %><span class="pd-rel-badge">-<%= p.discount %>%</span><% } %>
+        </div>
+        <div class="pd-rel-info">
+          <p class="pd-rel-cat"><%= p.category %></p>
+          <h3><%= p.name %></h3>
+          <div class="pd-rel-stars">
+            <% for(let s=1;s<=5;s++){%><i class="fa-<%=s<=Math.round(p.rating)?'solid':'regular'%> fa-star"></i><%}%>
+          </div>
+          <div class="pd-rel-price">
+            <% if (p.oldPrice > p.price) { %><s>PKR <%= p.oldPrice.toLocaleString() %></s><% } %>
+            <strong>PKR <%= p.price.toLocaleString() %></strong>
+          </div>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+
+
+  <!-- ═══ RECENTLY VIEWED ═══ -->
+  <% if (recentlyViewed && recentlyViewed.length > 0) { %>
+  <section class="pd-related-section">
+    <h2 class="pd-related-title">Recently Viewed</h2>
+    <div class="pd-related-grid">
+      <% recentlyViewed.forEach(p => { %>
+      <a href="/products/<%= p._id %>" class="pd-rel-card">
+        <div class="pd-rel-img-wrap">
+          <img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy">
+          <% if (p.discount > 0) { %><span class="pd-rel-badge">-<%= p.discount %>%</span><% } %>
+        </div>
+        <div class="pd-rel-info">
+          <p class="pd-rel-cat"><%= p.category %></p>
+          <h3><%= p.name %></h3>
+          <div class="pd-rel-price">
+            <% if (p.oldPrice > p.price) { %><s>PKR <%= p.oldPrice.toLocaleString() %></s><% } %>
+            <strong>PKR <%= p.price.toLocaleString() %></strong>
+          </div>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+
+</div><!-- /pd-wrap -->
+</main>
+
+<!-- Toast -->
+<div class="pd-toast" id="pdToast"></div>
+
+<!-- ═══ FOOTER — original ═══ -->
+<footer>
+  <div class="email-section">
+    <p class="email-heading">GET THE LATEST TRENDS FIRST</p>
+    <p class="email-sub">Email address</p>
+    <div class="email-bar"><input type="text"><span>→</span></div>
+  </div>
+  <div class="socials-section">
+    <i class="fa-brands fa-facebook"></i>
+    <i class="fa-brands fa-youtube"></i>
+    <i class="fa-brands fa-instagram"></i>
+    <i class="fa-brands fa-tiktok"></i>
+  </div>
+  <div class="footer-bottom"><p>Copyright © 2026 Unze London</p></div>
+</footer>
+
+<script src="/script.js"></script>
+<script>
+// ── Image gallery ─────────────────────────────────────────
+function pdSwitchImg(src, btn) {
+  document.getElementById('pdMainImg').src = src;
+  document.querySelectorAll('.pd-thumb').forEach(t => t.classList.remove('pd-thumb-active'));
+  btn.classList.add('pd-thumb-active');
+}
+
+// ── Color selector ────────────────────────────────────────
+function pdSelectColor(btn) {
+  document.querySelectorAll('.pd-color-btn').forEach(b => b.classList.remove('pd-color-active'));
+  btn.classList.add('pd-color-active');
+  document.getElementById('pdSelectedColor').textContent = btn.dataset.color;
+}
+
+// ── Size selector ─────────────────────────────────────────
+function pdSelectSize(btn) {
+  document.querySelectorAll('.pd-size-btn').forEach(b => b.classList.remove('pd-size-active'));
+  btn.classList.add('pd-size-active');
+  document.getElementById('pdSelectedSize').textContent = btn.dataset.size;
+}
+
+// ── Quantity ──────────────────────────────────────────────
+function pdChangeQty(delta) {
+  const inp = document.getElementById('pdQtyInput');
+  const max = parseInt(inp.max) || 99;
+  const val = parseInt(inp.value) + delta;
+  inp.value = Math.min(max, Math.max(1, val));
+}
+
+// ── Add to Cart ───────────────────────────────────────────
+function pdAddToCart(productId) {
+  const btn   = document.getElementById('pdAddCartBtn');
+  const qty   = parseInt(document.getElementById('pdQtyInput').value) || 1;
+  const color = document.querySelector('.pd-color-btn.pd-color-active')?.dataset.color || '';
+  const size  = document.querySelector('.pd-size-btn.pd-size-active')?.dataset.size  || '';
+  const orig  = btn.innerHTML;
+
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Adding…';
+  btn.disabled  = true;
+
+  fetch('/cart/add', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ productId, quantity: qty, color, size }),
+  })
+  .then(r => r.json())
+  .then(data => {
+    pdShowToast(
+      data.success
+        ? '<i class="fa-solid fa-circle-check"></i> ' + data.message
+        : '<i class="fa-solid fa-circle-xmark"></i> ' + (data.message || 'Could not add to cart.')
+    );
+    btn.innerHTML = orig;
+    btn.disabled  = false;
+  })
+  .catch(() => {
+    pdShowToast('<i class="fa-solid fa-circle-xmark"></i> Something went wrong.');
+    btn.innerHTML = orig;
+    btn.disabled  = false;
+  });
+}
+
+// ── Accordion ─────────────────────────────────────────────
+function pdToggleAcc(btn) {
+  const body = btn.nextElementSibling;
+  const icon = btn.querySelector('.pd-acc-icon');
+  const isOpen = body.style.maxHeight && body.style.maxHeight !== '0px';
+
+  // Close all
+  document.querySelectorAll('.pd-acc-body').forEach(b => b.style.maxHeight = '0px');
+  document.querySelectorAll('.pd-acc-icon').forEach(i => { i.classList.remove('fa-minus'); i.classList.add('fa-plus'); });
+
+  if (!isOpen) {
+    body.style.maxHeight = body.scrollHeight + 'px';
+    icon.classList.remove('fa-plus');
+    icon.classList.add('fa-minus');
+  }
+}
+
+// ── Toast ─────────────────────────────────────────────────
+function pdShowToast(html) {
+  const t = document.getElementById('pdToast');
+  t.innerHTML = html;
+  t.classList.add('pd-toast-show');
+  clearTimeout(t._tmr);
+  t._tmr = setTimeout(() => t.classList.remove('pd-toast-show'), 3000);
+}
+</script>
+</body>
+</html>

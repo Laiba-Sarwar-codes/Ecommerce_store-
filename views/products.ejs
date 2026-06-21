@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= query.category ? query.category + ' — ' : '' %>Women's Shoes | Unze London</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/products.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+</head>
+<body>
+
+<header>
+  <div class="main-panel">
+    <div class="left-panel">
+      <div class="menue" id="hamburger"></div>
+    </div>
+    <a href="/" class="logo" aria-label="Unze London home"></a>
+    <div class="right-panel">
+      <div class="search"></div>
+      <!-- Cart icon with live count -->
+      <a href="/cart" class="shoppingcart pl-cart-icon-wrap" title="View Cart">
+        <% if (currentUser && typeof cartCount !== 'undefined' && cartCount > 0) { %>
+          <span class="pl-cart-count"><%= cartCount %></span>
+        <% } %>
+      </a>
+      <div class="auth-nav">
+        <% if (currentUser) { %>
+          <a href="/profile">My Profile</a>
+          <% if (currentUser.role === "admin") { %>
+            <a href="/admin">Admin</a>
+            <a href="/sales">Sales</a>
+          <% } %>
+          <form action="/logout" method="POST"><button type="submit">Logout</button></form>
+        <% } else { %>
+          <a href="/login">Login</a>
+          <a href="/register">Register</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <nav class="top-nav">
+    <div class="navbar" id="navbar">
+      <a href="/products">VIEW ALL</a>
+      <a href="/products?category=Sandals">SANDALS</a>
+      <a href="/products?category=Slippers">SLIPPERS</a>
+      <a href="/products?category=Courts">COURTS</a>
+      <a href="/products?category=Comfort">COMFORT</a>
+      <a href="/products?category=Khussa">KHUSSA</a>
+      <a href="/products?category=Moccasins">MOCCASINS</a>
+      <a href="/products?category=Ballerinas">BALLERINAS</a>
+    </div>
+  </nav>
+</header>
+
+<% if (successMessages && successMessages.length) { %>
+  <div class="page-flashes"><% successMessages.forEach(m => { %><div class="flash success"><%= m %></div><% }) %></div>
+<% } %>
+<% if (errorMessages && errorMessages.length) { %>
+  <div class="page-flashes"><% errorMessages.forEach(m => { %><div class="flash error"><%= m %></div><% }) %></div>
+<% } %>
+
+<main>
+<section class="pl-section">
+  <div class="pl-container">
+
+    <!-- Page heading -->
+    <div class="pl-page-head">
+      <div class="pl-breadcrumb">
+        <a href="/">Home</a><span>/</span>
+        <a href="/products">All Products</a>
+        <% if (query.category) { %><span>/</span><span><%= query.category %></span><% } %>
+      </div>
+      <h1 class="pl-page-title"><%= query.category || "All Products" %></h1>
+      <p class="pl-result-count"><%= totalProducts %> style<%= totalProducts !== 1 ? 's' : '' %> found</p>
+    </div>
+
+    <!-- Filter bar -->
+    <form class="pl-filter-bar" action="/products" method="GET" id="plFilterForm">
+      <div class="pl-filter-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" name="search" placeholder="Search styles…" value="<%= query.search %>" autocomplete="off">
+      </div>
+      <div class="pl-filter-group">
+        <label>Category</label>
+        <select name="category" onchange="document.getElementById('plFilterForm').submit()">
+          <option value="">All Categories</option>
+          <% categories.forEach(cat => { %>
+            <option value="<%= cat %>" <%= query.category === cat ? 'selected' : '' %>><%= cat %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="pl-filter-group pl-price-group">
+        <label>Price (PKR)</label>
+        <div class="pl-price-inputs">
+          <input type="number" name="minPrice" placeholder="Min" value="<%= query.minPrice %>" min="0">
+          <span class="pl-price-sep">–</span>
+          <input type="number" name="maxPrice" placeholder="Max" value="<%= query.maxPrice %>" min="0">
+        </div>
+      </div>
+      <div class="pl-filter-group">
+        <label>Sort By</label>
+        <select name="sort" onchange="document.getElementById('plFilterForm').submit()">
+          <option value="newest"    <%= query.sort==='newest'    ?'selected':'' %>>Newest</option>
+          <option value="priceLow"  <%= query.sort==='priceLow'  ?'selected':'' %>>Price: Low → High</option>
+          <option value="priceHigh" <%= query.sort==='priceHigh' ?'selected':'' %>>Price: High → Low</option>
+          <option value="rating"    <%= query.sort==='rating'    ?'selected':'' %>>Top Rated</option>
+          <option value="stock"     <%= query.sort==='stock'     ?'selected':'' %>>Most In Stock</option>
+        </select>
+      </div>
+      <div class="pl-filter-actions">
+        <button type="submit" class="pl-btn-apply">Apply</button>
+        <a href="/products" class="pl-btn-clear">Clear</a>
+      </div>
+    </form>
+
+    <!-- Active filter pills -->
+    <% if (query.search || query.category || query.minPrice || query.maxPrice) { %>
+    <div class="pl-active-filters">
+      <% if (query.search) { %><span class="pl-pill">Search: "<%= query.search %>" <a href="/products?category=<%= query.category %>&sort=<%= query.sort %>">×</a></span><% } %>
+      <% if (query.category) { %><span class="pl-pill"><%= query.category %> <a href="/products?search=<%= query.search %>&sort=<%= query.sort %>">×</a></span><% } %>
+      <% if (query.minPrice) { %><span class="pl-pill">Min PKR <%= Number(query.minPrice).toLocaleString() %> <a href="/products?search=<%= query.search %>&category=<%= query.category %>&maxPrice=<%= query.maxPrice %>&sort=<%= query.sort %>">×</a></span><% } %>
+      <% if (query.maxPrice) { %><span class="pl-pill">Max PKR <%= Number(query.maxPrice).toLocaleString() %> <a href="/products?search=<%= query.search %>&category=<%= query.category %>&minPrice=<%= query.minPrice %>&sort=<%= query.sort %>">×</a></span><% } %>
+      <a href="/products" class="pl-clear-all">Clear all</a>
+    </div>
+    <% } %>
+
+    <!-- ── PRODUCT GRID ── -->
+    <% if (products.length === 0) { %>
+    <div class="pl-empty-state">
+      <div class="pl-empty-icon"><i class="fa-regular fa-face-sad-tear"></i></div>
+      <h2>No styles found</h2>
+      <% if (query.category) { %>
+        <p>We don't have any <strong><%= query.category %></strong> in stock right now.</p>
+      <% } else if (query.search) { %>
+        <p>No results for "<strong><%= query.search %></strong>". Try a different search term.</p>
+      <% } else { %>
+        <p>Try adjusting your filters to find what you're looking for.</p>
+      <% } %>
+      <a href="/products" class="pl-empty-btn">Browse All Products</a>
+    </div>
+    <% } else { %>
+
+    <div class="pl-grid">
+      <% products.forEach(product => { %>
+      <div class="pl-card">
+
+        <!-- IMAGE WRAP — correctly closed as </a> -->
+        <a href="/products/<%= product._id %>" class="pl-card-img-wrap">
+          <img src="<%= product.image %>" alt="<%= product.name %>" class="pl-card-img" loading="lazy">
+          <div class="pl-card-badges">
+            <% if (product.newArrival) { %><span class="pl-badge pl-badge-new">NEW</span><% } %>
+            <% if (product.discount > 0) { %><span class="pl-badge pl-badge-sale">-<%= product.discount %>%</span><% } %>
+            <% if (product.stock === 0) { %><span class="pl-badge pl-badge-oos">SOLD OUT</span><% } else if (product.stock <= 5) { %><span class="pl-badge pl-badge-low">LIMITED</span><% } %>
+          </div>
+          <div class="pl-card-hover-actions">
+            <button
+              class="pl-hover-btn pl-qv-btn"
+              onclick="event.preventDefault(); plOpenQuickView(this)"
+              data-id="<%= product._id %>"
+              data-name="<%= product.name %>"
+              data-price="<%= product.price.toLocaleString() %>"
+              data-old="<%= product.oldPrice.toLocaleString() %>"
+              data-discount="<%= product.discount %>"
+              data-rating="<%= product.rating %>"
+              data-stock="<%= product.stock %>"
+              data-image="<%= product.image %>"
+              data-category="<%= product.category %>"
+              data-colors="<%= Array.isArray(product.colors) ? product.colors.join(', ') : product.colors %>"
+            >
+              <i class="fa-regular fa-eye"></i> Quick View
+            </button>
+            <% if (currentUser) { %>
+            <button class="pl-hover-btn pl-cart-btn" onclick="event.preventDefault(); plAddToCart('<%= product._id %>', this)">
+              <i class="fa-solid fa-bag-shopping"></i> Add to Cart
+            </button>
+            <% } else { %>
+            <a href="/login" class="pl-hover-btn pl-cart-btn" onclick="event.stopPropagation()">
+              <i class="fa-solid fa-bag-shopping"></i> Add to Cart
+            </a>
+            <% } %>
+          </div>
+        </a>
+        <!-- END IMAGE WRAP -->
+
+        <!-- Card info -->
+        <div class="pl-card-info">
+          <p class="pl-card-cat"><%= product.category %></p>
+          <a href="/products/<%= product._id %>" class="pl-card-name-link">
+            <h3 class="pl-card-name"><%= product.name %></h3>
+          </a>
+          <div class="pl-card-rating">
+            <% for(let s=1;s<=5;s++){%><i class="fa-<%= s<=Math.round(product.rating)?'solid':'regular' %> fa-star"></i><% } %>
+            <span class="pl-card-rating-val">(<%= product.rating %>)</span>
+          </div>
+          <div class="pl-card-price-row">
+            <% if (product.oldPrice > product.price) { %><span class="pl-card-old-price">PKR <%= product.oldPrice.toLocaleString() %></span><% } %>
+            <span class="pl-card-new-price">PKR <%= product.price.toLocaleString() %></span>
+          </div>
+          <p class="pl-card-colors-info"><%= Array.isArray(product.colors) ? product.colors.length : product.colors %> colors</p>
+        </div>
+
+      </div>
+      <% }) %>
+    </div>
+    <% } %>
+
+    <!-- Pagination -->
+    <% if (totalPages > 1) { %>
+    <div class="pl-pagination">
+      <% const qs = `search=${query.search}&category=${query.category}&minPrice=${query.minPrice}&maxPrice=${query.maxPrice}&sort=${query.sort}`; %>
+      <% if (currentPage > 1) { %><a class="pl-page-btn" href="/products?page=<%= currentPage-1 %>&<%= qs %>"><i class="fa-solid fa-chevron-left"></i></a><% } %>
+      <% for(let i=1;i<=totalPages;i++){%><a class="pl-page-btn <%= currentPage===i?'pl-page-active':'' %>" href="/products?page=<%= i %>&<%= qs %>"><%= i %></a><%}%>
+      <% if (currentPage < totalPages) { %><a class="pl-page-btn" href="/products?page=<%= currentPage+1 %>&<%= qs %>"><i class="fa-solid fa-chevron-right"></i></a><% } %>
+    </div>
+    <% } %>
+
+  </div>
+</section>
+</main>
+
+<!-- Quick View Modal -->
+<div class="pl-qv-overlay" id="plQvOverlay">
+  <div class="pl-qv-modal">
+    <button class="pl-qv-close" id="plQvClose"><i class="fa-solid fa-xmark"></i></button>
+    <div class="pl-qv-body">
+      <div class="pl-qv-left"><img src="" alt="" id="plQvImg" class="pl-qv-img"></div>
+      <div class="pl-qv-right">
+        <p class="pl-qv-cat" id="plQvCat"></p>
+        <h2 class="pl-qv-name" id="plQvName"></h2>
+        <div class="pl-qv-stars" id="plQvStars"></div>
+        <div class="pl-qv-price-row">
+          <span class="pl-qv-old" id="plQvOld"></span>
+          <span class="pl-qv-new" id="plQvNew"></span>
+          <span class="pl-qv-disc" id="plQvDisc"></span>
+        </div>
+        <p class="pl-qv-stock" id="plQvStock"></p>
+        <div class="pl-qv-actions">
+          <% if (currentUser) { %>
+          <button class="pl-qv-action-btn" id="plQvCartBtn" onclick="plQvAddToCart()">
+            <i class="fa-solid fa-bag-shopping"></i> Add to Cart
+          </button>
+          <% } else { %>
+          <a href="/login" class="pl-qv-action-btn">Login to Purchase</a>
+          <% } %>
+          <a id="plQvDetailLink" href="/products" class="pl-qv-browse-btn">View Full Details</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pl-toast" id="plToast"></div>
+
+<footer>
+  <div class="email-section">
+    <p class="email-heading">GET THE LATEST TRENDS FIRST</p>
+    <p class="email-sub">Email address</p>
+    <div class="email-bar"><input type="text"><span>→</span></div>
+  </div>
+  <div class="socials-section">
+    <i class="fa-brands fa-facebook"></i>
+    <i class="fa-brands fa-youtube"></i>
+    <i class="fa-brands fa-instagram"></i>
+    <i class="fa-brands fa-tiktok"></i>
+  </div>
+  <div class="footer-bottom"><p>Copyright © 2026 Unze London</p></div>
+</footer>
+
+<script src="/script.js"></script>
+<script>
+// Quick View
+const plOverlay = document.getElementById('plQvOverlay');
+let plQvCurrentId = null;
+
+function plOpenQuickView(btn) {
+  const d = btn.dataset;
+  plQvCurrentId = d.id;
+  document.getElementById('plQvImg').src = d.image;
+  document.getElementById('plQvImg').alt = d.name;
+  document.getElementById('plQvCat').textContent  = d.category;
+  document.getElementById('plQvName').textContent = d.name;
+  document.getElementById('plQvNew').textContent  = 'PKR ' + d.price;
+  document.getElementById('plQvDetailLink').href  = '/products/' + d.id;
+
+  const oldEl  = document.getElementById('plQvOld');
+  const discEl = document.getElementById('plQvDisc');
+  if (parseInt(d.discount) > 0) {
+    oldEl.textContent  = 'PKR ' + d.old;
+    discEl.textContent = '-' + d.discount + '%';
+  } else { oldEl.textContent = ''; discEl.textContent = ''; }
+
+  const rating = parseFloat(d.rating);
+  let stars = '';
+  for (let i=1;i<=5;i++) stars += `<i class="fa-${i<=Math.round(rating)?'solid':'regular'} fa-star"></i>`;
+  document.getElementById('plQvStars').innerHTML = stars + ` <span style="color:#999;font-size:.75rem">(${rating})</span>`;
+
+  const stock = parseInt(d.stock);
+  const stockEl = document.getElementById('plQvStock');
+  if (stock === 0) { stockEl.textContent = 'Out of Stock'; stockEl.className = 'pl-qv-stock pl-stock-out'; }
+  else if (stock <= 5) { stockEl.textContent = 'Only ' + stock + ' left!'; stockEl.className = 'pl-qv-stock pl-stock-low'; }
+  else { stockEl.textContent = 'In Stock'; stockEl.className = 'pl-qv-stock pl-stock-ok'; }
+
+  plOverlay.classList.add('pl-qv-open');
+  document.body.style.overflow = 'hidden';
+}
+
+function plCloseQuickView() {
+  plOverlay.classList.remove('pl-qv-open');
+  document.body.style.overflow = '';
+}
+document.getElementById('plQvClose').addEventListener('click', plCloseQuickView);
+plOverlay.addEventListener('click', e => { if (e.target === plOverlay) plCloseQuickView(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') plCloseQuickView(); });
+
+function plQvAddToCart() {
+  if (!plQvCurrentId) return;
+  const btn = document.getElementById('plQvCartBtn');
+  plAddToCart(plQvCurrentId, btn);
+}
+
+// Add to Cart — real AJAX
+function plAddToCart(productId, btn) {
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+  btn.disabled = true;
+  fetch('/cart/add', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ productId, quantity: 1 })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      plShowToast('<i class="fa-solid fa-circle-check"></i> ' + data.message);
+      // Update cart badge count
+      if (data.cartCount !== undefined) {
+        let badge = document.querySelector('.pl-cart-count');
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'pl-cart-count';
+          document.querySelector('.pl-cart-icon-wrap')?.appendChild(badge);
+        }
+        badge.textContent = data.cartCount;
+      }
+    } else {
+      plShowToast('<i class="fa-solid fa-circle-xmark"></i> ' + (data.message || 'Could not add to cart.'));
+    }
+    btn.innerHTML = orig;
+    btn.disabled = false;
+  })
+  .catch(() => {
+    plShowToast('<i class="fa-solid fa-circle-xmark"></i> Something went wrong.');
+    btn.innerHTML = orig;
+    btn.disabled = false;
+  });
+}
+
+// Toast
+function plShowToast(html) {
+  const t = document.getElementById('plToast');
+  t.innerHTML = html;
+  t.classList.add('pl-toast-show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('pl-toast-show'), 2800);
+}
+</script>
+</body>
+</html>
