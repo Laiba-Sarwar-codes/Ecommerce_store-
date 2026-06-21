@@ -1,107 +1,284 @@
-# Unze London — E-Commerce + Live Sales Dashboard
+# Women's Footwear E-Commerce Platform
 
-## What Was Added
+A full-stack e-commerce web application inspired by the shopping experience of premium footwear brands. The platform is designed to provide a complete online shopping experience for customers while offering comprehensive inventory, product, and sales management capabilities for administrators.
 
-This project extends the existing e-commerce application with a **Live Sales Dashboard** at `/sales`.
-
-### New / Updated Files
-
-| File | Description |
-|---|---|
-| `routes/salesRoutes.js` | `GET /sales` (page) and `GET /api/sales-data` (JSON API) |
-| `controllers/salesController.js` | Mongoose aggregation for revenue, orders, top product, recent transactions |
-| `views/sales.ejs` | Dashboard page with EJS server-side render + jQuery 10-second polling |
-| `views/layouts/main.ejs` | Shared layout used by the sales dashboard |
-| `models/Order.js` | Order model with items, totalAmount, status, user |
-| `seedSales.js` | Seeds demo orders so the dashboard has data to display |
-| `.env.example` | Environment variable template |
-| `.gitignore` | Excludes node_modules, .env, .DS_Store |
+Built using Node.js, Express.js, MongoDB, and EJS, the project follows the MVC (Model-View-Controller) architecture and incorporates modern web development practices, including secure authentication, role-based authorization, RESTful APIs, and dynamic user interactions.
 
 ---
 
-## Quick Start
+## Project Overview
 
-### 1. Install dependencies
+This application simulates a production-level e-commerce platform focused on women's footwear and fashion accessories. Customers can browse products, search and filter items, manage shopping carts, place orders, and track purchases. Administrators can manage products, inventory, and sales data through a dedicated dashboard.
 
+The project was developed to gain practical experience in designing and implementing real-world web applications while understanding the architecture behind modern e-commerce systems.
+
+---
+
+## Core Features
+
+### Customer Features
+
+* Responsive landing page with promotional carousel
+* Product catalog with pagination
+* Search functionality
+* Category-based filtering
+* Price range filtering
+* Product sorting
+* Product detail pages
+* Image galleries and product previews
+* Product color and size selection
+* Shopping cart management
+* Wishlist functionality
+* Recently viewed products
+* Recommended products section
+* User registration and authentication
+* Profile management
+* Checkout process
+* Order placement and tracking
+* Mobile, tablet, and desktop responsiveness
+
+### Administrative Features
+
+* Secure role-based administration panel
+* Product creation, editing, and deletion
+* Inventory and stock management
+* Product image uploads
+* Product search and filtering
+* Order management
+* Revenue monitoring
+* Sales analytics dashboard
+* Low stock alerts
+* Real-time sales statistics using AJAX
+
+---
+
+## Authentication and Authorization
+
+The application implements secure authentication and authorization mechanisms, including:
+
+* Password hashing using bcryptjs
+* Session-based authentication
+* MongoDB-backed session storage using connect-mongo
+* Role-Based Access Control (RBAC)
+* Protected customer and administrator routes
+* Flash messaging system
+* JWT-secured REST API endpoints
+
+Supported Roles:
+
+* Administrator
+* Customer
+
+---
+
+## Sales Dashboard
+
+The platform includes a dynamic sales dashboard that provides:
+
+* Total revenue
+* Total orders
+* Top-selling products
+* Recent transactions
+
+Dashboard metrics are updated periodically using AJAX without requiring a page refresh.
+
+---
+
+## REST API
+
+### Product Endpoints
+
+```http
+GET /api/v1/products
+GET /api/v1/products/:id
 ```
+
+### Authentication Endpoints
+
+```http
+POST /api/v1/auth/login
+```
+
+### User Endpoints
+
+```http
+GET /api/v1/user/profile
+```
+
+### Order Endpoints
+
+```http
+POST /api/v1/orders
+```
+
+---
+
+## Technology Stack
+
+### Frontend
+
+* HTML5
+* CSS3
+* JavaScript
+* EJS
+* AJAX
+
+### Backend
+
+* Node.js
+* Express.js
+
+### Database
+
+* MongoDB
+* Mongoose ODM
+
+### Authentication & Security
+
+* bcryptjs
+* express-session
+* connect-mongo
+* JSON Web Tokens (JWT)
+
+### File Management
+
+* Multer
+
+---
+
+## Database Design
+
+### User
+
+Stores:
+
+* Name
+* Email
+* Password (hashed)
+* Role
+
+### Product
+
+Stores:
+
+* Name
+* Description
+* Category
+* Price
+* Discount
+* Stock
+* Rating
+* Images
+* Colors
+* Sizes
+
+### Cart
+
+Stores:
+
+* User reference
+* Product items
+* Quantity
+* Selected size
+* Selected color
+
+### Order
+
+Stores:
+
+* Customer information
+* Ordered products
+* Total amount
+* Payment method
+* Shipping details
+* Order status
+
+---
+
+## Project Structure
+
+```text
+project-root/
+│
+├── controllers/
+├── models/
+├── routes/
+├── middleware/
+├── views/
+├── public/
+│   ├── css/
+│   ├── js/
+│   ├── images/
+│   └── uploads/
+│
+├── config/
+├── seed/
+├── server.js
+└── package.json
+```
+
+---
+
+## Installation
+
+### Clone the Repository
+
+```bash
+git clone <repository-url>
+cd project-folder
+```
+
+### Install Dependencies
+
+```bash
 npm install
 ```
 
-### 2. Create .env
+### Configure Environment Variables
 
-Windows:
-```
-copy .env.example .env
-```
+Create a `.env` file in the root directory:
 
-Mac / Linux:
-```
-cp .env.example .env
-```
-
-### 3. Add your MongoDB URI
-
-Open .env and set:
-
-```
-MONGO_URI=mongodb+srv://USERNAME:PASSWORD@CLUSTER.mongodb.net/LAB_FINAL?retryWrites=true&w=majority&appName=unzelondon
+```env
+PORT=3000
+MONGO_URI=your_mongodb_connection_string
+SESSION_SECRET=your_session_secret
+JWT_SECRET=your_jwt_secret
 ```
 
-### 4. Seed demo sales data
+### Run the Application
 
-```
-npm run seed:sales
-```
-
-### 5. Start the server
-
-```
+```bash
 npm start
 ```
 
----
+Or during development:
 
-## URLs to Test
-
-- http://localhost:3000/sales          → Sales Dashboard (auto-refreshes every 10s)
-- http://localhost:3000/api/sales-data → Raw JSON API
-- http://localhost:3000/products       → Product listing
-- http://localhost:3000/login          → Login page
-- http://localhost:3000/admin          → Admin panel (admin role required)
-
----
-
-## Verify Polling in DevTools
-
-1. Open http://localhost:3000/sales
-2. Press F12 → Network tab
-3. Watch /api/sales-data appear every 10 seconds automatically
-4. Dashboard cards update without a page reload
-
----
-
-## Available Scripts
-
-```
-npm start          Start the server
-npm run dev        Start with nodemon
-npm run seed:sales Seed demo orders (run before visiting /sales)
-npm run seed:all   Run all seed scripts
+```bash
+npm run dev
 ```
 
 ---
 
-## Login Credentials (after seeding)
+## Learning Outcomes
 
-- Admin:    admin@unzelondon.com    / admin123
-- Customer: customer@unzelondon.com / customer123
+This project provided practical experience in:
+
+* Full-Stack Web Development
+* MVC Architecture
+* Authentication and Authorization
+* REST API Development
+* Database Design
+* Session Management
+* Dynamic User Interfaces
+* AJAX Integration
+* File Upload Handling
+* E-Commerce System Design
+* Sales Analytics and Dashboard Development
 
 ---
 
-## How the Sales Dashboard Works
+## Author
 
-1. Server renders initial data via EJS on first page load — no blank flash.
-2. jQuery polls /api/sales-data every 10 seconds using $.getJSON.
-3. Cards update in place: Total Revenue, Total Orders, Top-Selling Product.
-4. Recent Transactions table rebuilds rows dynamically from JSON.
-5. All stats exclude cancelled orders (only pending and confirmed count).
+**Laiba Sarwar**
+
+Software Engineering Student with an interest in Full-Stack Development, Web Technologies, and building scalable software solutions.
